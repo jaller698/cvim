@@ -277,3 +277,57 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.keymap.set('n', '<leader>dt', '<cmd>InsertTable<CR>', { buffer = true, desc = 'Insert LaTeX Table' })
   end,
 })
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'markdown' },
+  callback = function()
+    vim.api.nvim_create_user_command('ExportPDF', function()
+      local filepath = vim.api.nvim_buf_get_name(0)
+
+      -- Ensure we are in a saved markdown file
+      if filepath == '' or not filepath:match '%.md$' then
+        vim.notify('Buffer is not a saved Markdown file', vim.log.levels.ERROR)
+        return
+      end
+
+      local output = vim.fn.expand '%:r' .. '.pdf'
+      local css_path = vim.fn.stdpath 'config' .. '/pandoc/pdf-style.css'
+      local filter_path = vim.fs.joinpath(vim.fn.stdpath 'config', '/pandoc/pdf-callouts.lua')
+
+      local cmd = {
+        'pandoc',
+        filepath,
+        '-o',
+        output,
+        '--pdf-engine=weasyprint',
+        '--lua-filter=' .. filter_path, -- Evaluates the callouts
+        '--css=' .. css_path,
+        '--highlight-style=tango',
+        '--toc',
+        '--toc-depth=3',
+        '-V',
+        'margin-top=1in',
+        '-V',
+        'margin-bottom=1in',
+        '-V',
+        'margin-left=1in',
+        '-V',
+        'margin-right=1in',
+      }
+      vim.notify('Exporting to PDF...', vim.log.levels.INFO)
+
+      -- Run asynchronously
+      vim.fn.jobstart(cmd, {
+        on_exit = function(_, code)
+          if code == 0 then
+            vim.notify('PDF exported: ' .. output, vim.log.levels.INFO)
+          else
+            vim.notify('Pandoc export failed (Code: ' .. code .. '). Ensure pandoc and weasyprint are installed.', vim.log.levels.ERROR)
+          end
+        end,
+      })
+    end, { desc = 'Export Markdown using Pandoc' })
+
+    vim.keymap.set('n', '<leader>dm', '<cmd>ExportPDF<CR>', { noremap = true, silent = true, desc = 'Export PDF' })
+  end,
+})
