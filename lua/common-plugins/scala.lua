@@ -1,6 +1,6 @@
 -- I'm not really a fan of having a full blown config just for scala, but it might become useful later.
 
-return { }
+return {}
 --
 --   'scalameta/nvim-metals',
 --   event = 'LspAttach',
