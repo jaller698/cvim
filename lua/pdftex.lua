@@ -293,6 +293,7 @@ vim.api.nvim_create_autocmd('FileType', {
       local output = vim.fn.expand '%:r' .. '.pdf'
       local css_path = vim.fn.stdpath 'config' .. '/pandoc/pdf-style.css'
       local filter_path = vim.fs.joinpath(vim.fn.stdpath 'config', '/pandoc/pdf-callouts.lua')
+      local mermaid_filter = vim.fs.joinpath(vim.fn.stdpath 'config', '/pandoc/mermaid.lua')
 
       local cmd = {
         'pandoc',
@@ -301,6 +302,7 @@ vim.api.nvim_create_autocmd('FileType', {
         output,
         '--pdf-engine=weasyprint',
         '--lua-filter=' .. filter_path, -- Evaluates the callouts
+        '--lua-filter=' .. mermaid_filter, -- Evaluates the mermaid diagrams
         '--css=' .. css_path,
         '--highlight-style=tango',
         '--toc',
